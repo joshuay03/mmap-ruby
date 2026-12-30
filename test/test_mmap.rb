@@ -303,25 +303,17 @@ class TestMmap < Minitest::Test
   end
 
   def test_squeeze_bang_with_arg
-    @str.squeeze!(" ")
-    @mmap.squeeze!(" ")
-    assert_equal @str, @mmap.to_str
+    internal_modify(:squeeze!, " ")
   end
 
   def test_squeeze_bang_with_range_arg
-    @str.squeeze!("a-z")
-    @mmap.squeeze!("a-z")
-    assert_equal @str, @mmap.to_str
+    internal_modify(:squeeze!, "a-z")
   end
 
   def test_chomp_bang_with_separator
-    path = File.join(@tmp, "chomp_test")
-    File.write(path, "hello|")
-    mmap = Mmap.new(path, "rw")
-    mmap.chomp!("|")
-    assert_equal "hello", mmap.to_str
-    mmap.unmap
-    FileUtils.rm(path)
+    @str << "|"
+    @mmap << "|"
+    internal_modify(:chomp!, "|")
   end
 
   def test_sub_bang_size_mismatch_on_fixed_map
@@ -331,9 +323,7 @@ class TestMmap < Minitest::Test
   end
 
   def test_sub_bang_growing_replacement
-    @str.sub!(/GetMmap/, "GetMmapRuby")
-    @mmap.sub!(/GetMmap/, "GetMmapRuby")
-    assert_equal @str, @mmap.to_str
+    internal_modify(:sub!, /GetMmap/, "GetMmapRuby")
   end
 
   def test_ipc_key
